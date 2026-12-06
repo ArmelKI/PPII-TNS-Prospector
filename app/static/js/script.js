@@ -18,16 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-function toggleMenu() {
-  const nav = document.getElementById("nav-links");
-  nav.classList.toggle("open");
-}
-
-window.addEventListener("resize", () => {
-  const nav = document.getElementById("nav-links");
-  if (window.innerWidth > 768) nav.classList.remove("open"); 
-});
-
 // Sélectionne tous les boutons de fermeture
     document.querySelectorAll('.btn-close').forEach(button => {
         button.addEventListener('click', function() {

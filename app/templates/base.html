@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} - PPII</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="icon" type="image/svg" href="{{ url_for('static', filename='images/tns_logo.svg') }}">
@@ -14,7 +15,7 @@
 <header class="site-header">
   <nav class="navbar">
     <a class="brand" href="{{ url_for('dashboard.dashboard') }}">
-      <img src="{{ url_for('static', filename='images/tns_logo.svg') }}" height="38" style="vertical-align:middle;">
+      <img src="{{ url_for('static', filename='images/tns_logo.svg') }}" height="38" style="vertical-align:middle;" alt="">
       Telecom Nancy Services
     </a>
 

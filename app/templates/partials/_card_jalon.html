@@ -1,4 +1,21 @@
 <div class="kanban-card" draggable="true" data-id="{{ jalon.id_jalon }}">
-  <h4>{{ jalon.nom_jalon }}</h4>
-  <p><small>Fin prévue : {{ jalon.date_fin_jalon.strftime('%d/%m/%Y') if jalon.date_fin_jalon else 'N/A' }}</small></p>
+  <div class="kanban-card-header">
+    <h4>{{ jalon.nom_jalon }}</h4>
+    <form action="{{ url_for('jalons.supprimer_jalon', id_jalon=jalon.id_jalon) }}" method="post" onsubmit="return confirm('Supprimer ce jalon ?');">
+      <button type="submit" class="btn-delete-cross" aria-label="Supprimer {{ jalon.nom_jalon }}">×</button>
+    </form>
+  </div>
+  <p>Fin prévue · {{ jalon.date_fin_jalon.strftime('%d/%m/%Y') if jalon.date_fin_jalon else 'Non définie' }}</p>
+  <form action="{{ url_for('jalons.update_statut') }}" method="post" class="kanban-status-form">
+    {% if status_form.csrf_token is defined %}
+      {{ status_form.csrf_token(id="csrf-token-" ~ jalon.id_jalon) }}
+    {% endif %}
+    <input type="hidden" name="id_jalon" value="{{ jalon.id_jalon }}">
+    <select name="nouveau_statut" aria-label="Statut du jalon {{ jalon.nom_jalon }}">
+      {% for option in statuts %}
+        <option value="{{ option.value }}"{% if option == jalon.statut_jalon %} selected{% endif %}>{{ 'Terminé' if option == statuts.PASSE else option.value }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" aria-label="Appliquer le statut de {{ jalon.nom_jalon }}">Appliquer</button>
+  </form>
 </div>

@@ -1,9 +1,8 @@
 # Prospector : application web d'aide à la prospection d'entreprises
 
-Cette applicaiton web a pour objectif de faciliter la prospection de nouveaux clients pour Telecom Nancy Services.  
-Prospector permet de gérer les clients de la junior, ses projets ainsi que les intervenants qui travaillent sur ces derniers.
+Prospector est une application web de gestion de la prospection pour Telecom Nancy Services. Elle relie les fiches clients, les interactions, les projets, les intervenants et les jalons.
 
-L'application est conforme au RGPD : toute suppression des informations d'un client ou d'un utilisateur entraine la suppression complète de ses informations dans l'intégralité de l'application.
+Le tableau Kanban permet d’ajouter une échéance et de déplacer un jalon entre les colonnes. Le sélecteur de statut et le bouton **Appliquer** permettent le même changement au clavier ou sur écran tactile.
 
 Vous trouverez un guide utilisateur à cette [adresse](./docs/Guide_utilisateur.md).
 

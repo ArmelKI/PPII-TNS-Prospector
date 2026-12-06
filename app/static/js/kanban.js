@@ -1,67 +1,60 @@
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("📋 Kanban JS loaded");
-  
   const cards = document.querySelectorAll(".kanban-card");
   const columns = document.querySelectorAll(".kanban-column");
+  const notice = document.getElementById("kanban-notice");
   let draggedItem = null;
 
-  cards.forEach(card => {
-    card.addEventListener("dragstart", function(e) {
-      draggedItem = this;
-      setTimeout(() => this.classList.add("dragging"), 0);
-      console.log("Drag start:", this.dataset.id);
+  cards.forEach((card) => {
+    card.addEventListener("dragstart", () => {
+      draggedItem = card;
+      setTimeout(() => card.classList.add("dragging"), 0);
     });
 
-    card.addEventListener("dragend", function() {
-      this.classList.remove("dragging");
+    card.addEventListener("dragend", () => {
+      card.classList.remove("dragging");
       draggedItem = null;
-      columns.forEach(c => c.classList.remove("drag-over"));
+      columns.forEach((column) => column.classList.remove("drag-over"));
     });
   });
 
-  columns.forEach(column => {
-    column.addEventListener("dragover", function(e) {
-      e.preventDefault(); 
-      this.classList.add("drag-over");
+  columns.forEach((column) => {
+    column.addEventListener("dragover", (event) => {
+      if (!draggedItem) return;
+      event.preventDefault();
+      column.classList.add("drag-over");
     });
 
-    column.addEventListener("dragleave", function() {
-      this.classList.remove("drag-over");
-    });
+    column.addEventListener("dragleave", () => column.classList.remove("drag-over"));
 
-    column.addEventListener("drop", async function(e) {
-      e.preventDefault();
-      this.classList.remove("drag-over");
+    column.addEventListener("drop", async (event) => {
+      event.preventDefault();
+      column.classList.remove("drag-over");
 
-      if (draggedItem) {
-        const list = this.querySelector(".kanban-list");
-        list.appendChild(draggedItem);
+      const card = draggedItem;
+      if (!card || card.closest(".kanban-column") === column) return;
 
-        const jalonId = draggedItem.dataset.id;
-        const newStatut = this.dataset.statut; 
+      const form = card.querySelector(".kanban-status-form");
+      const status = column.dataset.statut;
+      card.draggable = false;
+      const submit = form.querySelector("button");
+      submit.disabled = true;
+      notice.textContent = "";
 
-        console.log(`⚡ Drop detected! Jalon ${jalonId} to ${newStatut}`);
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id_jalon: card.dataset.id, nouveau_statut: status }),
+        });
+        if (!response.ok || !(await response.json()).success) throw new Error("Status was not saved");
 
-        try {
-          const response = await fetch("/jalons/api/update_statut", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              id_jalon: jalonId,
-              nouveau_statut: newStatut
-            })
-          });
-          
-          const res = await response.json();
-          if(res.success) {
-            console.log("✅ Save OK");
-          } else {
-            alert("Save error: " + res.error);
-          }
-        } catch (err) {
-          console.error(err);
-          alert("Network error (check the console)");
-        }
+        column.querySelector(".kanban-list").appendChild(card);
+        form.elements.nouveau_statut.value = status;
+      } catch {
+        notice.textContent = "Le statut n’a pas pu être enregistré. Réessayez.";
+      } finally {
+        card.draggable = true;
+        submit.disabled = false;
       }
     });
   });
